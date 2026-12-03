@@ -1,5 +1,3 @@
-**3. `capacitor.config.json`**
-```json
 {
   "appId": "com.vibeclip.studio",
   "appName": "VibeClip Studio",
