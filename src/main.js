@@ -69,11 +69,11 @@ function esc(s = '') {
 }
 
 function choice(label, current, key) {
-  return `<button class="choice \( {label === current ? 'selected' : ''}" data- \){key}="\( {label}"> \){label}</button>`;
+  return `<button class="choice ${label === current ? 'selected' : ''}" data-${key}="${label}">${label}</button>`;
 }
 
 function stageButton(key, label) {
-  return `<button class="choice \( {(state.stageShape || 'sphere') === key ? 'selected' : ''}" data-stage=" \){key}">${label}</button>`;
+  return `<button class="choice ${(state.stageShape || 'sphere') === key ? 'selected' : ''}" data-stage="${key}">${label}</button>`;
 }
 
 function render() {
@@ -102,15 +102,15 @@ function render() {
 
       <nav class="tabs">
         ${['Studio', 'Motion', '3D Objects', '3D Stage', 'Timeline', 'Media', 'Export'].map(t =>
-          `<button class="tab \( {state.tab === t ? 'active' : ''}" data-tab=" \){t}">${t}</button>`
+          `<button class="tab ${state.tab === t ? 'active' : ''}" data-tab="${t}">${t}</button>`
         ).join('')}
       </nav>
 
       <div class="layout">
         <section class="panel">
           <h3>✧ Live greeting preview</h3>
-          <div class="preview \( {state.playing ? 'playing' : ''}" id="preview" style="background: \){template.bg}">
-            \( {state.photoUrl ? `<img class="preview-photo" src=" \){esc(state.photoUrl)}" alt="Greeting background">` : ''}
+          <div class="preview ${state.playing ? 'playing' : ''}" id="preview" style="background: ${template.bg}">
+            ${state.photoUrl ? `<img class="preview-photo" src="${esc(state.photoUrl)}" alt="Greeting background">` : ''}
             <div class="graphic g1">${state.effect === 'Flower rain' ? '🌸' : state.effect === 'Snowfall' ? '❄️' : '✨'}</div>
             <div class="graphic g2">${state.effect === 'Heart shower' ? '💗' : '🎊'}</div>
             <div class="graphic g3">🌟</div>
@@ -118,7 +118,7 @@ function render() {
             <div class="preview-content">
               <div class="preview-kicker">A SPECIAL GREETING FOR YOU</div>
               <span class="preview-object">${state.object}</span>
-              <div class="preview-title" style="color:\( {template.color}"> \){esc(state.title)}</div>
+              <div class="preview-title" style="color:${template.color}">${esc(state.title)}</div>
               <div class="preview-name">${esc(state.name)}</div>
               <div class="preview-message">${esc(state.message)}</div>
               <div class="preview-kicker">MADE WITH LOVE ♡</div>
@@ -156,8 +156,8 @@ function renderControls() {
       <h3>✧ 3D object library</h3>
       <div class="grid3">
         ${objects.map(o => `
-          <button class="choice \( {state.object === o.emoji ? 'selected' : ''}" data-object=" \){o.emoji}" data-object-name="${o.name}" style="text-align:center;font-size:25px">
-            \( {o.emoji}<br><small style="font-size:10px"> \){o.name}</small>
+          <button class="choice ${state.object === o.emoji ? 'selected' : ''}" data-object="${o.emoji}" data-object-name="${o.name}" style="text-align:center;font-size:25px">
+            ${o.emoji}<br><small style="font-size:10px">${o.name}</small>
           </button>
         `).join('')}
       </div>
@@ -190,11 +190,11 @@ function renderControls() {
           <b>${k === 'title' ? 'Heading' : k === 'name' ? 'Recipient name' : 'Decorative object'}</b>
           <div class="field">
             <label>Start: ${state.layerTiming[k].start}s</label>
-            <input class="range" type="range" min="0" max="\( {Math.max(0, state.duration - 1)}" value=" \){state.layerTiming[k].start}" data-start="${k}">
+            <input class="range" type="range" min="0" max="${Math.max(0, state.duration - 1)}" value="${state.layerTiming[k].start}" data-start="${k}">
           </div>
           <div class="field">
             <label>Duration: ${state.layerTiming[k].duration}s</label>
-            <input class="range" type="range" min="1" max="\( {state.duration}" value=" \){Math.min(state.duration, state.layerTiming[k].duration)}" data-layerduration="${k}">
+            <input class="range" type="range" min="1" max="${state.duration}" value="${Math.min(state.duration, state.layerTiming[k].duration)}" data-layerduration="${k}">
           </div>
         </div>
       `).join('')}
@@ -239,18 +239,17 @@ function renderControls() {
     `;
   }
 
-  // Default: Studio tab
   return `
     <h3>✧ Greeting editor</h3>
     <div class="field">
       <label>Occasion</label>
       <select id="occasion">
-        ${occasions.map(x => `<option \( {state.occasion === x ? 'selected' : ''}> \){x}</option>`).join('')}
+        ${occasions.map(x => `<option ${state.occasion === x ? 'selected' : ''}>${x}</option>`).join('')}
       </select>
     </div>
     <div class="section-label">TEMPLATE</div>
     <div class="grid2">
-      ${templates.map(t => `<button class="choice \( {template.name === t.name ? 'selected' : ''}" data-template=" \){t.name}">${t.name}</button>`).join('')}
+      ${templates.map(t => `<button class="choice ${template.name === t.name ? 'selected' : ''}" data-template="${t.name}">${t.name}</button>`).join('')}
     </div>
     <div class="field">
       <label>Heading</label>
@@ -358,7 +357,6 @@ function bind() {
     };
   });
 
-  // Inputs
   const on = (id, fn, evt = 'input') => {
     const el = $(id);
     if (el) el.addEventListener(evt, fn);
@@ -430,7 +428,6 @@ function bind() {
   if (state.tab === '3D Stage') init3DStage();
 }
 
-// ========== SHARE & EXPORT ==========
 function blobToBase64(blob) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -474,7 +471,7 @@ async function saveOrShareFile(blob, filename) {
 }
 
 function greetingText() {
-  return `\( {state.title}\n \){state.name}\n\n${state.message}\n\nMade with love ♡\nCreated with VibeClip Studio`;
+  return `${state.title}\n${state.name}\n\n${state.message}\n\nMade with love ♡\nCreated with VibeClip Studio`;
 }
 
 function shareWhatsAppText() {
@@ -672,7 +669,6 @@ async function exportVideo() {
   }
 }
 
-// ========== 3D STAGE ==========
 let stage = null;
 
 function disposeStage() {
